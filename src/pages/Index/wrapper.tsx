@@ -39,6 +39,7 @@ import {
   GetScreenBaseData,
   GetXinjiangCoalRoutes,
 } from "@/api/modules/baseDataApi";
+import { useFirstScreenStream } from "@/hooks/useFirstScreenStream";
 
 // 默认使用 three.js 三维地图，可通过 ?map=echarts 回退到 ECharts 版本。
 // 两者都用 lazy 加载：静态导入会把 three.js 和 echarts 一起拖进主 chunk。
@@ -289,6 +290,8 @@ function DashboardMap({
 export default function IndexDashboard() {
   const updateStore = useScreenBaseDataStore((s) => s.updateStore);
   const screenLoading = useScreenBaseDataStore((s) => s.loading);
+  const [screenSnapshotReady, setScreenSnapshotReady] = useState(false);
+  useFirstScreenStream(screenSnapshotReady);
   const [currentView, setCurrentView] = useState<DashboardMapView>("province");
   const [incomingView, setIncomingView] = useState<DashboardMapView | null>(
     null,
@@ -325,7 +328,8 @@ export default function IndexDashboard() {
       if (!err && data && Object.keys(data || {}).length && !cancelled) {
         updateStore(data);
       }
-
+      if (cancelled) return;
+      setScreenSnapshotReady(true);
       fetchXinjiangCoalRoutes();
       updateStore({ loading: false });
     };
